@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nature Guardians project｜Mt.Fuji エコパスポート</title>
+  <style>
+    :root {
+      --primary: #165e40;
+      --primary-light: #257e58;
+      --primary-bg: #eaf6ef;
+      --fuji-blue: #1e40af;
+      --accent: #d97706;
+      --danger: #c93b3b;
+      --danger-bg: #fdf0f0;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: #cbd5e1;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.22);
+      overflow-x: hidden;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      background: linear-gradient(135deg, #134e35, #1f7350);
+      color: white;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-main {
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.02em;
+    }
+    .brand-sub {
+      font-size: 0.65rem;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .route-select {
+      background: rgba(255,255,255,0.18);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      outline: none;
+      max-width: 145px;
+    }
+    .route-select option {
+      color: var(--text);
+    }
+
+    /* メインコンテンツ */
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 88px;
+    }
+
+    .tab-page {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    .tab-page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 13px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--primary);
+    }
+
+    /* チェックインバナー */
+    .checkin-banner {
+      background: linear-gradient(135deg, #e5f5ec, #cdebd9);
+      border: 1.5px solid var(--primary-light);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .checkin-badge-icon {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .checkin-text h2 {
+      font-size: 0.9rem;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+    .checkin-text p {
+      font-size: 0.76rem;
+      color: #244f38;
+      line-height: 1.4;
+    }
+
+    /* 登山情報 */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .info-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .info-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .info-value {
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .alert-box {
+      margin-top: 10px;
+      background: #fffbeb;
+      border-left: 4px solid var(--accent);
+      padding: 10px 11px;
+      border-radius: 6px;
+      font-size: 0.79rem;
+      line-height: 1.48;
+    }
+
+    /* 在来種 vs 外来種 */
+    .bio-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .bio-item {
+      border-radius: 10px;
+      padding: 11px 9px;
+    }
+    .bio-native {
+      background: var(--primary-bg);
+      border: 1px solid #b5ddc6;
+    }
+    .bio-invasive {
+      background: var(--danger-bg);
+      border: 1px solid #f5c2c2;
+    }
+    .bio-tag {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      color: white;
+    }
+    .bio-native .bio-tag { background: var(--primary); }
+    .bio-invasive .bio-tag { background: var(--danger); }
+    .bio-name {
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+    .bio-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .bio-desc {
+      font-size: 0.73rem;
+      line-height: 1.42;
+      color: #374151;
+    }
+
+    .fact-pill {
+      margin-top: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.75rem;
+      color: #1e3a8a;
+      line-height: 1.45;
+    }
+
+    /* フォーム・ボタン */
+    .form-group { margin-bottom: 11px; }
+    .form-label {
+      display: block;
+      font-size: 0.79rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--primary); }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.2s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-outline {
+      background: white;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      margin-top: 8px;
+    }
+    .btn-danger { background: var(--danger); color: white; }
+
+    /* デジタルカード */
+    .preview-wrap {
+      margin-top: 14px;
+      text-align: center;
+    }
+    .card-preview-img {
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+      display: block;
+    }
+    .hint-text {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* パスポート画面 */
+    .rank-card {
+      background: linear-gradient(135deg, #134e35, #1e3a8a);
+      color: white;
+      border-radius: 14px;
+      padding: 17px;
+      margin-bottom: 13px;
+    }
+    .rank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .rank-badge {
+      background: var(--accent);
+      color: white;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .progress-bar-bg {
+      background: rgba(255,255,255,0.22);
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .progress-bar-fill {
+      background: #6ee7b7;
+      height: 100%;
+      width: 50%;
+      border-radius: 4px;
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    .stamp-item {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 5px;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .stamp-item.earned {
+      border: 1.5px solid var(--primary);
+      background: var(--primary-bg);
+    }
+    .stamp-circle {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.68rem;
+      line-height: 1.15;
+    }
+    .stamp-item.earned .stamp-circle {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 6px rgba(22,94,64,0.3);
+    }
+    .stamp-item:not(.earned) .stamp-circle {
+      background: #e2e8f0;
+      color: #94a3b8;
+    }
+    .stamp-name { font-size: 0.74rem; font-weight: 700; }
+    .stamp-date { font-size: 0.64rem; color: var(--text-muted); }
+
+    /* SOS画面 */
+    .sos-box {
+      background: var(--danger-bg);
+      border: 1.5px solid #f5c2c2;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 13px;
+    }
+    .gps-box {
+      background: #1f2937;
+      color: #34d399;
+      font-family: monospace;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      margin: 10px 0;
+      line-height: 1.5;
+    }
+
+    /* 下部ナビゲーション */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 8px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn svg { width: 21px; height: 21px; }
+
+    /* モーダル */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal-card {
+      background: white;
+      width: 100%;
+      max-width: 350px;
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-project-pill {
+      display: inline-block;
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      border: 1px solid #b5ddc6;
+    }
+    .modal-sticker-wrap {
+      margin: 2px auto 12px;
+      display: flex;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M2 19L9 6h6l7 13H2z"/>
+          <path d="M7.5 9.5L9.5 11l2.5-1.5 2.5 1.5 2-1.5" stroke-width="1.8"/>
+        </svg>
+        <div class="brand-titles">
+          <span class="brand-main">Nature Guardians project</span>
+          <span class="brand-sub">富士山 生態系保全・登山サポート</span>
+        </div>
+      </div>
+      <select id="routeSelect" class="route-select" aria-label="富士山登山ルート選択">
+        <option value="yoshida">吉田ルート</option>
+        <option value="fujinomiya">富士宮ルート</option>
+        <option value="subashiri">須走ルート</option>
+        <option value="gotemba">御殿場ルート</option>
+      </select>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+
+      <!-- タブ1：山情報・自然保護 -->
+      <section id="tab-home" class="tab-page active">
+        <div class="checkin-banner">
+          <div class="checkin-badge-icon">
+            <svg width="42" height="38" viewBox="0 0 100 88">
+              <polygon points="50,6 94,82 6,82" fill="#f7ef00" stroke="#000" stroke-width="8" stroke-linejoin="round"/>
+              <circle cx="50" cy="34" r="6" fill="#000"/>
+              <path d="M48,42 L48,58 M48,58 L39,71 M48,58 L58,68 M48,45 L58,50" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+              <rect x="33" y="42" width="9" height="14" rx="2" fill="#000"/>
+              <line x1="28" y1="74" x2="72" y2="74" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="checkin-text">
+            <h2>種子除去マット利用 認証済み</h2>
+            <p><strong>富士山 <span class="js-route-name">吉田ルート</span>（<span class="js-start-point">スバルライン五合目</span>）</strong>の自然を守る行動に参加しました！</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/>
+            </svg>
+            富士登山・ルート安全情報
+          </div>
+          <div class="info-grid">
+            <div class="info-box">
+              <div class="info-label">登山口（五合目）標高</div>
+              <div class="info-value" id="infoElevation">2,305m（山頂まで+1,471m）</div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">五合目 / 山頂 気温目安</div>
+              <div class="info-value" id="infoWeather">16℃ / 5℃ (晴れ)</div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">コース所要時間目安</div>
+              <div class="info-value" id="infoTime">登り約6時間 / 下り約4時間</div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">今日のマット利用者</div>
+              <div class="info-value" style="color:var(--primary);" id="infoCount">412人 (76%)</div>
+            </div>
+          </div>
+          <div class="alert-box" id="infoAlert"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            なぜマットが必要？富士山のリアルな植物危機
+          </div>
+          <div class="bio-compare">
+            <div class="bio-item bio-native">
+              <span class="bio-tag">守りたい在来・固有種</span>
+              <div class="bio-name" id="nativeName">フジハタザオ</div>
+              <div class="bio-sub" id="nativeSub">富士山固有の高山植物</div>
+              <div class="bio-desc" id="nativeDesc"></div>
+            </div>
+            <div class="bio-item bio-invasive">
+              <span class="bio-tag">防ぎたい外来植物</span>
+              <div class="bio-name" id="invasiveName">セイヨウタンポポ</div>
+              <div class="bio-sub" id="invasiveSub">靴裏や車から侵入</div>
+              <div class="bio-desc" id="invasiveDesc"></div>
+            </div>
+          </div>
+
+          <div class="fact-pill" id="ecoFact"></div>
+
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="switchTab('card')">
+            ステッカー入りデジタル山カードを作る →
+          </button>
+        </div>
+      </section>
+
+      <!-- タブ2：デジタル山カード作成 -->
+      <section id="tab-card" class="tab-page">
+        <div class="card">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5L5 20"/>
+            </svg>
+            Mt.Fuji デジタル山カード作成
+          </div>
+          <p style="font-size:0.79rem; color:var(--text-muted); margin-bottom:12px;">
+            「NATURE GUARDIANS」ステッカー（その一歩で、自然を守ろう。）の認証マークが入った、今日だけの記念カードを作成できます。
+          </p>
+
+          <div class="form-group">
+            <label class="form-label" for="userNameInput">登山者名（ニックネーム）</label>
+            <input type="text" id="userNameInput" class="form-input" value="ヤマタロウ" maxlength="16" placeholder="お名前を入力" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cardThemeSelect">富士山のカラーデザイン</label>
+            <select id="cardThemeSelect" class="form-input">
+              <option value="blue">青富士（快晴・ジャパンブルー）</option>
+              <option value="red">赤富士（朝焼け・ご来光）</option>
+              <option value="green">深緑富士（自然保護グリーン）</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary" onclick="generateFujiCard()">
+            山カードを生成する
+          </button>
+
+          <div class="preview-wrap">
+            <canvas id="fujiCanvas" width="720" height="440" style="display:none;"></canvas>
+            <img id="fujiCardImg" class="card-preview-img" alt="富士山デジタル山カード" />
+            <p class="hint-text">※下のボタン、または画像を長押しして保存できます</p>
+            <button class="btn btn-outline" onclick="downloadCard()">
+              カードを画像保存する（PNG）
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- タブ3：エコ・パスポート -->
+      <section id="tab-passport" class="tab-page">
+        <div class="rank-card">
+          <div class="rank-top">
+            <div>
+              <div style="font-size:0.72rem; opacity:0.85;">Nature Guardians project 会員証</div>
+              <div style="font-size:1.2rem; font-weight:800;">Mt.Fuji ガーディアン</div>
+            </div>
+            <span class="rank-badge">Lv.2</span>
+          </div>
+          <div style="font-size:0.8rem;">達成ルート・エリア：<strong>2 / 4 ルート制覇</strong></div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill"></div>
+          </div>
+          <div style="font-size:0.71rem; opacity:0.88;">富士山4ルート全てで種子除去に参加すると「グランド・ガーディアン」に昇格！</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">富士山 エコアクション・スタンプ帳</div>
+          <div class="stamp-grid">
+            <div class="stamp-item earned">
+              <div class="stamp-circle">吉田<br>GUARD</div>
+              <div class="stamp-name">吉田ルート</div>
+              <div class="stamp-date">TODAY</div>
+            </div>
+            <div class="stamp-item earned">
+              <div class="stamp-circle">富士宮<br>GUARD</div>
+              <div class="stamp-name">富士宮ルート</div>
+              <div class="stamp-date">2026/08/11</div>
+            </div>
+            <div class="stamp-item">
+              <div class="stamp-circle">未達成</div>
+              <div class="stamp-name">須走ルート</div>
+              <div class="stamp-date">---</div>
+            </div>
+            <div class="stamp-item">
+              <div class="stamp-circle">未達成</div>
+              <div class="stamp-name">御殿場ルート</div>
+              <div class="stamp-date">---</div>
+            </div>
+            <div class="stamp-item">
+              <div class="stamp-circle">未達成</div>
+              <div class="stamp-name">御中道</div>
+              <div class="stamp-date">---</div>
+            </div>
+            <div class="stamp-item">
+              <div class="stamp-circle">未達成</div>
+              <div class="stamp-name">剣ヶ峰(山頂)</div>
+              <div class="stamp-date">---</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- タブ4：緊急・SOS -->
+      <section id="tab-sos" class="tab-page">
+        <div class="sos-box">
+          <div class="card-title" style="color:var(--danger);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            富士山 緊急連絡・現在地確認
+          </div>
+          <p style="font-size:0.79rem; line-height:1.45;">
+            道迷い・高山病・ケガの緊急時は、以下の現在地とルート名を救助隊へ伝えてください。
+          </p>
+          <div class="gps-box" id="gpsDisplay"></div>
+          <button class="btn btn-outline" style="border-color:var(--danger); color:var(--danger);" onclick="getRealLocation()">
+            GPSで現在地を再取得する
+          </button>
+          <a href="tel:110" class="btn btn-danger" style="margin-top:8px; text-decoration:none;">
+            警察・山岳救助へ通報（110番）
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Nature Guardians project について</div>
+          <p style="font-size:0.79rem; color:var(--text-muted); line-height:1.58;">
+            <strong>Nature Guardians project</strong>は、反射材ステッカーとQRコード連携アプリを通じて、登山者に「安全・登山情報・記念カード」のメリットを提供しながら、種子除去マットの利用を「新しい富士山のマナーと誇り」として広げるプロジェクトです。
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 下部ナビゲーション -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-target="home" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>富士山情報</span>
+      </button>
+      <button class="nav-btn" data-target="card" onclick="switchTab('card')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5L5 20"/>
+        </svg>
+        <span>山カード</span>
+      </button>
+      <button class="nav-btn" data-target="passport" onclick="switchTab('passport')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+        </svg>
+        <span>パスポート</span>
+      </button>
+      <button class="nav-btn" data-target="sos" onclick="switchTab('sos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span>緊急・SOS</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- チェックインモーダル -->
+  <div class="modal-overlay" id="welcomeModal">
+    <div class="modal-card">
+      <div class="modal-project-pill">Nature Guardians project</div>
+      <div class="modal-sticker-wrap">
+        <canvas id="modalStickerCanvas" width="136" height="118"></canvas>
+      </div>
+      <h2 style="font-size:1.12rem; color:var(--primary); margin-bottom:8px;">種子除去マットのご利用<br>ありがとうございます！</h2>
+      <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.52; margin-bottom:16px;">
+        その一歩で、世界遺産・富士山の貴重な固有植物が守られました。<br>
+        最新の登山情報と記念の山カードをご利用ください。
+      </p>
+      <button class="btn btn-primary" onclick="closeModal()">富士山の情報を見る</button>
+    </div>
+  </div>
+
+  <script>
+    // 富士山4ルートのリアルデータ
+    const FUJI_ROUTES = {
+      yoshida: {
+        name: "吉田ルート",
+        pref: "山梨県側",
+        startPoint: "富士スバルライン五合目",
+        elevation: "2,305m（山頂まで+1,471m）",
+        weather: "16℃ / 5℃ (晴れ)",
+        time: "登り約6時間 / 下り約4時間",
+        count: "412人 (76%)",
+        alert: "⚠️ <strong>吉田ルート注意情報：</strong> 山小屋や救護所が多く初心者にも登りやすいですが、混雑が発生しやすいです。下山時は本八合目の須走ルート分岐間違いに注意！",
+        nativeName: "フジハタザオ",
+        nativeSub: "富士山の五合目以上に分布する固有種",
+        nativeDesc: "冬でも常緑の葉に糖分を蓄えて越冬し、雪解けとともに白い十字形の花を咲かせる貴重な高山植物です。",
+        invasiveName: "セイヨウタンポポ",
+        invasiveSub: "五合目周辺で侵入が増加",
+        invasiveDesc: "スバルラインの車両や登山靴の裏についた種から五合目に広がり、在来植物の生育地を脅かしています。",
+        ecoFact: "💡 <strong>知っていますか？</strong> 富士山の五合目ゲート前や御中道入口では、7月〜9月に外来植物の侵入を防ぐ防除マットとブラシが設置されています。",
+        coords: "35.3948° N / 138.7330° E",
+        police: "山梨県警察（富士吉田警察署エリア）"
+      },
+      fujinomiya: {
+        name: "富士宮ルート",
+        pref: "静岡県側",
+        startPoint: "富士宮口五合目",
+        elevation: "2,400m（山頂まで+1,376m）",
+        weather: "15℃ / 5℃ (晴れ)",
+        time: "登り約5時間 / 下り約3時間",
+        count: "285人 (79%)",
+        alert: "⚠️ <strong>富士宮ルート注意情報：</strong> 4ルート中で最も標高が高い五合目から始まる最短ルートですが、急登で岩場が多く高山病になりやすいため、ゆっくり登りましょう。",
+        nativeName: "オンタデ",
+        nativeSub: "火山砂礫地のパイオニア植物",
+        nativeDesc: "溶岩や砂礫だらけの厳しい高山の地面に最初に根を張り、他の植物が育つための土台を作る重要な在来植物です。",
+        invasiveName: "シロツメクサ・オオバコ",
+        invasiveSub: "低地から持ち込まれる植物",
+        invasiveDesc: "本来は高山帯に生息しない低地の植物の種が靴底から持ち込まれ、高山の生態系バランスを崩す恐れがあります。",
+        ecoFact: "💡 <strong>知っていますか？</strong> 静岡県では平成28年度より五合目に種子除去マットとブラシを設置し、靴やザックの泥・種子を落とす対策を進めています。",
+        coords: "35.3358° N / 138.7347° E",
+        police: "静岡県警察（富士宮警察署エリア）"
+      },
+      subashiri: {
+        name: "須走ルート",
+        pref: "静岡県側",
+        startPoint: "須走口五合目",
+        elevation: "1,970m（山頂まで+1,806m）",
+        weather: "18℃ / 5℃ (晴れ)",
+        time: "登り約7時間 / 下り約4時間",
+        count: "134人 (81%)",
+        alert: "⚠️ <strong>須走ルート注意情報：</strong> 樹林帯が多く七合目付近まで自然豊かな道ですが、下山時の「砂走り」は砂埃が多いためマスクやスパッツがあると快適です。",
+        nativeName: "フジアザミ",
+        nativeSub: "日本最大の頭花を持つ在来種",
+        nativeDesc: "直径10cmにもなる大きな紫色の花を下向きに咲かせます。樹林帯から砂礫地まで、富士山の夏を象徴する美しい植物です。",
+        invasiveName: "ハルザキヤマガラシ",
+        invasiveSub: "繁殖力の強い外来植物",
+        invasiveDesc: "環境省や県・ボランティアの駆除作戦でも対象となっている外来種。増えすぎると在来種の生育場所を奪ってしまいます。",
+        ecoFact: "💡 <strong>知っていますか？</strong> 須走ルートは森林限界が低く豊かな森が残っているため、外来植物を森の奥へ入れないことが特に重要です。",
+        coords: "35.3653° N / 138.7797° E",
+        police: "静岡県警察（御殿場警察署エリア）"
+      },
+      gotemba: {
+        name: "御殿場ルート",
+        pref: "静岡県側",
+        startPoint: "御殿場口新五合目",
+        elevation: "1,440m（山頂まで+2,336m）",
+        weather: "21℃ / 5℃ (晴れ)",
+        time: "登り約9時間 / 下り約4時間",
+        count: "78人 (85%)",
+        alert: "⚠️ <strong>御殿場ルート注意情報：</strong> 最も距離が長く山小屋やトイレも少ない上級者向けルートです。水・行動食・ヘッドライトの十分な準備が必須です。",
+        nativeName: "フジアザミ（アザミ塚群生）",
+        nativeSub: "独自の火山砂礫地の生態系",
+        nativeDesc: "双子山周辺には古くからフジアザミが多く自生し、「アザミ塚」と呼ばれるほど富士山固有の貴重な生物群集が見られます。",
+        invasiveName: "ヒメスイバ・低地性ヨモギ",
+        invasiveSub: "侵入植物が課題に",
+        invasiveDesc: "地元団体の調査では御殿場口周辺で侵入植物の割合が増えていることが報告されており、種子を持ち込まない対策が急務です。",
+        ecoFact: "💡 <strong>知っていますか？</strong> 富士山には「森を再生する鳥」と呼ばれる野鳥ホシガラスも生息し、種を運んで独自の森を作っています。",
+        coords: "35.3347° N / 138.7936° E",
+        police: "静岡県警察（御殿場警察署エリア）"
+      }
+    };
+
+    let currentRouteKey = "yoshida";
+
+    // チーム制作「12/13 最終版」ステッカーデザインをCanvasにベクター描画
+    function drawTeamSticker(ctx, cx, cy, scale, angleRad) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angleRad);
+      ctx.scale(scale, scale);
+
+      // ステッカーの立体影
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.32)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 3;
+      ctx.shadowOffsetY = 5;
+
+      // 外枠の正三角形（角丸）
+      ctx.beginPath();
+      ctx.moveTo(0, -92);
+      ctx.lineTo(88, 64);
+      ctx.lineTo(-88, 64);
+      ctx.closePath();
+      ctx.fillStyle = "#f9f000";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -92);
+      ctx.lineTo(88, 64);
+      ctx.lineTo(-88, 64);
+      ctx.closePath();
+      ctx.lineWidth = 10;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#000000";
+      ctx.stroke();
+
+      // --- 中央のピクトグラム ---
+      ctx.fillStyle = "#000000";
+      ctx.strokeStyle = "#000000";
+
+      // 種子除去マット（ベースバー＋ブラシの毛）
+      ctx.beginPath();
+      ctx.roundRect(-36, 12, 72, 4, 2);
+      ctx.fill();
+      for (let bx = -32; bx <= 32; bx += 3.5) {
+        ctx.beginPath();
+        ctx.moveTo(bx, 13);
+        ctx.lineTo(bx, 6.5);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // 登山者の頭
+      ctx.beginPath();
+      ctx.arc(-2, -41, 7.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ザック（リュックサック）
+      ctx.save();
+      ctx.translate(-16, -24);
+      ctx.rotate(0.25);
+      ctx.beginPath();
+      ctx.roundRect(-7, -11, 13, 21, 3);
+      ctx.fill();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(-20, -12, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 胴体・腕
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(-4, -30);
+      ctx.lineTo(-8, -7);
+      ctx.lineWidth = 8;
+      ctx.stroke();
+
+      // 腕（前方）
+      ctx.beginPath();
+      ctx.moveTo(-4, -26);
+      ctx.lineTo(10, -18);
+      ctx.lineWidth = 5.5;
+      ctx.stroke();
+
+      // 後ろ足（マットに接地）
+      ctx.beginPath();
+      ctx.moveTo(-8, -8);
+      ctx.lineTo(-20, 7);
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(-24, 5, 11, 5, 2.5);
+      ctx.fill();
+
+      // 前足（靴底を擦り落としている動き）
+      ctx.beginPath();
+      ctx.moveTo(-6, -8);
+      ctx.lineTo(8, 2);
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(10, 4);
+      ctx.rotate(0.38);
+      ctx.beginPath();
+      ctx.roundRect(-4, -4, 15, 6.5, 2.5);
+      ctx.fill();
+      ctx.restore();
+
+      // 動きのライン（弧線2本）
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(13, 2, 11, -1.2, -0.2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(13, 2, 14.5, -1.1, -0.25);
+      ctx.stroke();
+
+      // 飛び散る種（粒）
+      const seeds = [
+        { x: 25, y: 1, r: 1.8, a: 0.5 },
+        { x: 29, y: 5, r: 1.6, a: -0.4 },
+        { x: 21, y: 6, r: 1.4, a: 0.2 },
+        { x: 32, y: 1, r: 1.3, a: 0.8 }
+      ];
+      seeds.forEach(s => {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.a);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s.r * 1.4, s.r * 0.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // --- テキスト部分（12/13最終版） ---
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+
+      // 上段キャッチコピー
+      ctx.font = "bold 8.8px sans-serif";
+      ctx.fillText("その一歩で、自然を守ろう。", 0, 29);
+
+      // 区切り線
+      ctx.beginPath();
+      ctx.moveTo(-57, 34);
+      ctx.lineTo(57, 34);
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // プロジェクトロゴ文字
+      ctx.font = "900 12px 'Arial Black', Impact, sans-serif";
+      ctx.fillText("NATURE GUARDIANS", 0, 49);
+
+      ctx.restore();
+    }
+
+    function switchTab(tabKey) {
+      document.querySelectorAll(".tab-page").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + tabKey).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.target === tabKey);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeModal() {
+      document.getElementById("welcomeModal").classList.add("hidden");
+    }
+
+    function updateRouteInfo(key) {
+      currentRouteKey = key;
+      const r = FUJI_ROUTES[key];
+
+      document.querySelectorAll(".js-route-name").forEach(el => el.textContent = r.name);
+      document.querySelectorAll(".js-start-point").forEach(el => el.textContent = r.startPoint);
+      document.getElementById("infoElevation").textContent = r.elevation;
+      document.getElementById("infoWeather").textContent = r.weather;
+      document.getElementById("infoTime").textContent = r.time;
+      document.getElementById("infoCount").textContent = r.count;
+      document.getElementById("infoAlert").innerHTML = r.alert;
+      document.getElementById("nativeName").textContent = r.nativeName;
+      document.getElementById("nativeSub").textContent = r.nativeSub;
+      document.getElementById("nativeDesc").textContent = r.nativeDesc;
+      document.getElementById("invasiveName").textContent = r.invasiveName;
+      document.getElementById("invasiveSub").textContent = r.invasiveSub;
+      document.getElementById("invasiveDesc").textContent = r.invasiveDesc;
+      document.getElementById("ecoFact").innerHTML = r.ecoFact;
+
+      document.getElementById("gpsDisplay").innerHTML =
+        `選択エリア：富士山 ${r.name}（${r.startPoint}）<br>` +
+        `管轄：${r.police}<br>` +
+        `位置座標（参考）：${r.coords}`;
+
+      generateFujiCard();
+    }
+
+    document.getElementById("routeSelect").addEventListener("change", (e) => {
+      updateRouteInfo(e.target.value);
+    });
+
+    // 富士山専用デジタルカード画像をCanvasで描画
+    function generateFujiCard() {
+      const r = FUJI_ROUTES[currentRouteKey];
+      const userName = (document.getElementById("userNameInput").value || "登山者").trim();
+      const theme = document.getElementById("cardThemeSelect").value;
+
+      const canvas = document.getElementById("fujiCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const palettes = {
+        blue: { skyTop: "#1e3a8a", skyBot: "#60a5fa", fujiBody: "#1e293b", sun: "#fef08a" },
+        red: { skyTop: "#7c2d12", skyBot: "#fb923c", fujiBody: "#991b1b", sun: "#fde047" },
+        green: { skyTop: "#064e3b", skyBot: "#34d399", fujiBody: "#14532d", sun: "#fef9c3" }
+      };
+      const pal = palettes[theme];
+
+      // 空のグラデーション
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, pal.skyTop);
+      grad.addColorStop(1, pal.skyBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // ご来光（太陽）
+      ctx.beginPath();
+      ctx.arc(580, 102, 48, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(580, 102, 32, 0, Math.PI * 2);
+      ctx.fillStyle = pal.sun;
+      ctx.fill();
+
+      // 富士山のシルエット
+      ctx.beginPath();
+      ctx.moveTo(40, 310);
+      ctx.quadraticCurveTo(230, 265, 310, 130);
+      ctx.lineTo(340, 136);
+      ctx.lineTo(375, 128);
+      ctx.lineTo(415, 132);
+      ctx.quadraticCurveTo(495, 265, 685, 310);
+      ctx.lineTo(W, 310);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.lineTo(0, 310);
+      ctx.closePath();
+      ctx.fillStyle = pal.fujiBody;
+      ctx.fill();
+
+      // 冠雪
+      ctx.beginPath();
+      ctx.moveTo(310, 130);
+      ctx.lineTo(340, 136);
+      ctx.lineTo(375, 128);
+      ctx.lineTo(415, 132);
+      ctx.lineTo(458, 192);
+      ctx.lineTo(426, 178);
+      ctx.lineTo(402, 202);
+      ctx.lineTo(374, 180);
+      ctx.lineTo(346, 204);
+      ctx.lineTo(315, 180);
+      ctx.lineTo(270, 195);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+      ctx.fill();
+
+      // 上部プロジェクト名タグ
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.fillRect(26, 24, 305, 34);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText("Nature Guardians project", 40, 47);
+
+      // 山タイトル
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText("Mt.Fuji 3,776m", 28, 102);
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.fillText(`${r.name}（${r.startPoint}）`, 30, 132);
+
+      // 下部情報パネル
+      ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.fillRect(26, 282, W - 52, 132);
+
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
+
+      ctx.fillStyle = "#165e40";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText(`GUARDIAN：${userName} さん`, 46, 316);
+
+      ctx.fillStyle = "#374151";
+      ctx.font = "15.5px sans-serif";
+      ctx.fillText("種子除去マットを利用し、富士山の在来種", 46, 347);
+
+      ctx.fillStyle = "#165e40";
+      ctx.font = "bold 16.5px sans-serif";
+      ctx.fillText(`「${r.nativeName}」の自然を守りました！`, 46, 371);
+
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "13.5px sans-serif";
+      ctx.fillText(`DATE: ${dateStr}  |  #NatureGuardiansProject`, 46, 399);
+
+      // チーム制作「12/13 最終版」三角ステッカーを右下に配置
+      drawTeamSticker(ctx, 596, 340, 1.0, -0.04);
+
+      document.getElementById("fujiCardImg").src = canvas.toDataURL("image/png");
+    }
+
+    function downloadCard() {
+      const imgSrc = document.getElementById("fujiCardImg").src;
+      const link = document.createElement("a");
+      link.download = `nature-guardians-fuji-${currentRouteKey}.png`;
+      link.href = imgSrc;
+      link.click();
+    }
+
+    function getRealLocation() {
+      const gpsEl = document.getElementById("gpsDisplay");
+      const r = FUJI_ROUTES[currentRouteKey];
+      if (!navigator.geolocation) {
+        gpsEl.innerHTML = `端末が位置情報に非対応です（${r.name} 参考座標：${r.coords}）`;
+        return;
+      }
+      gpsEl.innerHTML = "現在地を取得しています...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(4);
+          const lon = pos.coords.longitude.toFixed(4);
+          gpsEl.innerHTML = `現在地（GPS取得成功）:<br>緯度: ${lat}° N / 経度: ${lon}° E<br>管轄目安: ${r.police}`;
+        },
+        () => {
+          gpsEl.innerHTML =
+            `選択エリア：富士山 ${r.name}（${r.startPoint}）<br>` +
+            `管轄：${r.police}<br>` +
+            `位置座標（参考）：${r.coords}<br>※現在地許可オフのためルート参考座標を表示中`;
+        }
+      );
+    }
+
+    // モーダル内のステッカーも描画
+    const modalCanvas = document.getElementById("modalStickerCanvas");
+    if (modalCanvas) {
+      drawTeamSticker(modalCanvas.getContext("2d"), 68, 70, 0.65, 0);
+    }
+
+    // 初期化
+    updateRouteInfo("yoshida");
+  </script>
+</body>
+</html>
